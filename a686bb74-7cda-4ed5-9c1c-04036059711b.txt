@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechABuzz — Breaking Tech News &amp; AI Intelligence</title>
+  <style>
+    :root { --bg:#060913; --card:#0d1528; --bar:#0b1222; --bd:#1e293b; --tx:#f8fafc; --mu:#94a3b8; --ac:#38bdf8; --btn:#2563eb; --pill:#0f172a; }
+    html[data-theme="light"] { --bg:#fff; --card:#fff; --bar:#f8fafc; --bd:#e2e8f0; --tx:#0f172a; --mu:#475569; --ac:#0284c7; --pill:#f1f5f9; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--tx); }
+    header { position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--bar); border-bottom:1px solid var(--bd); }
+    .brand { display:inline-flex; align-items:center; gap:9px; text-decoration:none; color:var(--tx); font:800 20px/1 system-ui,sans-serif; }
+    .logo { display:inline-flex; padding:4px 7px; border-radius:9px; background:#fff; border:1px solid #cbd5e1; }
+    .pill { font:700 11px/1 system-ui,sans-serif; padding:4px 8px; border-radius:999px; color:#10b981; background:rgba(16,185,129,.14); }
+    .pill.off { color:#f59e0b; background:rgba(245,158,11,.14); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    input, select, button { padding:7px 11px; border-radius:9px; border:1px solid var(--bd); background:var(--pill); color:var(--tx); font-size:13px; }
+    button { border:0; background:var(--btn); color:#fff; font-weight:600; cursor:pointer; }
+    button.ghost { background:var(--pill); color:var(--tx); border:1px solid var(--bd); }
+    .wrap { max-width:1200px; margin:auto; padding:14px 20px 40px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; margin-bottom:12px; }
+    .tab { padding:5px 12px; border-radius:999px; font-size:12px; background:var(--pill); color:var(--tx); border:1px solid var(--bd); }
+    .tab.on { background:var(--btn); border-color:var(--btn); color:#fff; }
+    .bounds { padding:10px 14px; border-radius:12px; background:var(--bar); border:1px solid var(--bd); font-size:12px; display:grid; gap:4px; }
+    .status { margin:10px 0 14px; font-size:12px; color:var(--mu); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:16px; }
+    .card { display:flex; flex-direction:column; overflow:hidden; border-radius:14px; background:var(--card); border:1px solid var(--bd); color:inherit; text-decoration:none; }
+    .card:hover { border-color:var(--ac); transform:translateY(-2px); transition:.18s; }
+    .media { height:165px; background:var(--pill); }
+    .media img { width:100%; height:100%; object-fit:cover; display:block; }
+    .ph { height:100%; display:flex; align-items:center; justify-content:center; color:var(--mu); font-weight:700; font-size:12px; }
+    .body { padding:14px; display:flex; flex-direction:column; flex:1; justify-content:space-between; }
+    .meta { display:flex; justify-content:space-between; font-size:11px; color:var(--mu); margin-bottom:6px; }
+    .badge { background:#1d4ed8; color:#fff; padding:2px 8px; border-radius:999px; font-weight:600; }
+    h3 { margin:0 0 6px; font-size:15px; line-height:1.35; }
+    .body p { margin:0 0 10px; font-size:12.5px; color:var(--mu); }
+    .date { font-size:11px; color:var(--mu); opacity:.8; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#top" data-no-translate="1">
+      <span class="logo"><svg viewBox="0 0 110 52" width="46" height="24"><defs><linearGradient id="ta" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#040b29"/><stop offset="60%" stop-color="#0b4ee8"/><stop offset="100%" stop-color="#00d4ff"/></linearGradient></defs><path fill="url(#ta)" d="M8 10H58L52 20H35L23 44H11L23 20H2ZM59 8H70L96 44H83L76 34H54L46 44H34L59 8ZM63 20L57 28H72L63 20Z"/></svg></span>
+      <span>Tech<span style="color:var(--ac)">ABuzz</span></span>
+      <span class="pill off" id="badge">SNAPSHOT</span>
+    </a>
+    <div class="row">
+      <select id="lang" data-no-translate="1" aria-label="Language"></select>
+      <input id="q" type="search" placeholder="Search tech, AI..." aria-label="Search" />
+      <button type="button" class="ghost" id="themeBtn" data-no-translate="1">White Mode</button>
+      <button type="button" id="refreshBtn">Refresh</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <div class="toolbar">
+      <div class="row" id="cats"></div>
+      <div class="row" id="sorts">
+        <button type="button" class="tab on" data-sort="newest">Newest (Photo First)</button>
+        <button type="button" class="tab" data-sort="oldest">Oldest</button>
+      </div>
+    </div>
+    <section class="bounds" id="bounds"></section>
+    <div class="status"><span id="status">Loading...</span><span>Auto-sync: 60s</span></div>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+    const CATS = ["All", "AI & ML", "Technology", "Cybersecurity", "Programming", "Space & Hardware"];
+    const LANGS = "en|EN (Original);hi|हिन्दी;mr|मराठी;es|Español;fr|Français;de|Deutsch;ar|العربية;zh-CN|中文;ja|日本語;ko|한국어;pt|Português;ru|Русский;bn|বাংলা;ta|தமிழ்;te|తెలుగు;ur|اردو".split(";").map(s => s.split("|"));
+    const FALLBACK = [
+      { title: "AI Inference Chips Target Low-Power Datacenters", desc: "New neural accelerators focus on memory bandwidth and lower thermal envelopes.", url: "https://news.google.com/search?q=AI+chips", img: "", src: "TechABuzz Wire", cat: "AI & ML", ts: new Date(Date.now() - 15e5).toISOString() },
+      { title: "Zero-Trust Browser Sandboxing Stops Phishing Tokens", desc: "Security teams adopt hardware-backed browser isolation for cloud enterprise apps.", url: "https://news.google.com/search?q=zero+trust+security", img: "", src: "Security Beat", cat: "Cybersecurity", ts: new Date(Date.now() - 45e5).toISOString() },
+      { title: "Java Virtual Threads Simplify Live RSS & SSE Servers", desc: "Pure JDK servers handle high-concurrency web feeds without external frameworks.", url: "https://news.google.com/search?q=java+virtual+threads", img: "", src: "Java Dev", cat: "Programming", ts: new Date(Date.now() - 9e6).toISOString() }
+    ];
+    const S = { list: [...FALLBACK], cat: "All", sort: "newest", q: "", lang: "en", live: false };
+    const orig = new WeakMap(), cache = new Map(), $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
+
+    function setTheme(t) {
+      const next = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("tb_theme", next);
+      $("themeBtn").textContent = next === "light" ? "Dark Mode" : "White Mode";
+    }
+
+    function render() {
+      $("cats").innerHTML = CATS.map(c => `<button type="button" class="tab ${S.cat === c ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+      const q = S.q.trim().toLowerCase();
+      const items = S.list
+        .filter(a => S.cat === "All" || a.cat === S.cat)
+        .filter(a => !q || `${a.title} ${a.desc} ${a.src} ${a.cat}`.toLowerCase().includes(q))
+        .sort((a, b) => S.sort === "oldest" ? a.ts.localeCompare(b.ts) : (Number(!!b.img) - Number(!!a.img)) || b.ts.localeCompare(a.ts));
+
+      const byDate = [...S.list].sort((a, b) => a.ts.localeCompare(b.ts));
+      const old = byDate[0], lat = byDate[byDate.length - 1];
+      $("bounds").innerHTML = lat && old
+        ? `<div><b style="color:#10b981">&#9679; LATEST:</b> ${esc(lat.title)} (${esc(lat.ts.replace("T"," ").slice(0,19))} UTC)</div>`
+          + `<div><b style="color:#f59e0b">&#9679; OLDEST:</b> ${esc(old.title)} (${esc(old.ts.replace("T"," ").slice(0,19))} UTC)</div>` : "";
+      $("badge").textContent = S.live ? "LIVE" : "SNAPSHOT";
+      $("badge").classList.toggle("off", !S.live);
+      $("status").textContent = `Showing ${items.length} of ${S.list.length} stories (${S.live ? "Live Feeds" : "Offline Snapshot"})`;
+
+      $("grid").innerHTML = items.slice(0, 48).map(a => `<a class="card" href="${esc(safe(a.url))}" target="_blank" rel="noopener noreferrer">`
+        + `<div class="media">${a.img ? `<img src="${esc(safe(a.img))}" loading="lazy" alt="${esc(a.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="ph" style="display:none">${esc(a.src)}</div>` : `<div class="ph">${esc(a.src)}</div>`}</div>`
+        + `<div class="body"><div><div class="meta"><span class="badge">${esc(a.cat)}</span><span>${esc(a.src)}</span></div><h3>${esc(a.title)}</h3><p>${esc(a.desc.slice(0, 145))}</p></div>`
+        + `<div class="date">${esc(a.ts.replace("T"," ").slice(0,19))} UTC</div></div></a>`).join("") || "<p>No matching articles.</p>";
+      if (S.lang !== "en") txPage(S.lang);
+    }
+
+    async function loadLive() {
+      const get = u => fetch(u, { signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.json() : Promise.reject());
+      const feeds = [
+        get("https://dev.to/api/articles?tag=ai&per_page=14").then(r => r.map(x => ({ title:x.title, desc:x.description||"", url:x.url, img:x.cover_image||x.social_image||"", src:x.user?.name||"DEV.to", cat:"AI & ML", ts:new Date(x.published_at||Date.now()).toISOString() }))),
+        get("https://dev.to/api/articles?tag=cybersecurity&per_page=10").then(r => r.map(x => ({ title:x.title, desc:x.description||"", url:x.url, img:x.cover_image||x.social_image||"", src:x.user?.name||"Security", cat:"Cybersecurity", ts:new Date(x.published_at||Date.now()).toISOString() }))),
+        get("https://api.spaceflightnewsapi.net/v4/articles/?limit=10").then(d => (d.results||[]).map(x => ({ title:x.title, desc:x.summary||"", url:x.url, img:x.image_url||"", src:x.news_site||"SpaceNews", cat:"Space & Hardware", ts:new Date(x.published_at||Date.now()).toISOString() }))),
+        get("https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=14").then(d => (d.hits||[]).filter(h => h.url && h.title).map(h => ({ title:h.title, desc:`Hacker News (${h.points||0} pts)`, url:h.url, img:"", src:"Hacker News", cat:"Programming", ts:new Date(h.created_at||Date.now()).toISOString() }))),
+        get("https://api.rss2json.com/v1/api.json?rss_url=https://techcrunch.com/feed/").then(d => (d.items||[]).map(x => ({ title:x.title, desc:(x.description||"").replace(/<[^>]+>/g,""), url:x.link, img:x.thumbnail||"", src:"TechCrunch", cat:"Technology", ts:new Date(x.pubDate||Date.now()).toISOString() })))
+      ];
+      const map = new Map();
+      (await Promise.allSettled(feeds)).forEach(r => r.status === "fulfilled" && r.value.forEach(a => a.title && safe(a.url) !== "#" && map.set(a.url, a)));
+      S.live = map.size > 0;
+      if (S.live) S.list = [...map.values()];
+      render();
+    }
+
+    async function txPage(lang) {
+      S.lang = lang; document.documentElement.lang = lang;
+      document.documentElement.dir = /^(ar|ur)$/.test(lang) ? "rtl" : "ltr";
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [], miss = new Set();
+      for (let n; (n = w.nextNode()); ) {
+        let p = n.parentElement, skip = false;
+        while (p) { if (/^(SCRIPT|STYLE|SELECT|OPTION)$/.test(p.tagName) || p.dataset.noTranslate) { skip = true; break; } p = p.parentElement; }
+        if (skip || !n.nodeValue?.trim()) continue;
+        if (!orig.has(n)) orig.set(n, n.nodeValue);
+        const o = orig.get(n), tr = o.trim();
+        if (!/[A-Za-z\u00C0-\uFFFF]/.test(tr)) continue;
+        nodes.push({ n, o, tr });
+        if (lang !== "en" && !cache.has(`${lang}::${tr}`)) miss.add(tr);
+      }
+      if (lang === "en") return nodes.forEach(x => x.n.nodeValue = x.o);
+      await Promise.all([...miss].slice(0, 50).map(async t => {
+        try {
+          const d = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(t)}`).then(r => r.json());
+          const out = d?.[0]?.map(p => p?.[0] || "").join("");
+          if (out) cache.set(`${lang}::${t}`, out);
+        } catch {}
+      }));
+      nodes.forEach(x => { const h = cache.get(`${lang}::${x.tr}`); if (h) x.n.nodeValue = x.o.replace(x.tr, h); });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setTheme(new URLSearchParams(location.search).get("theme") || localStorage.getItem("tb_theme") || "dark");
+      $("lang").innerHTML = LANGS.map(([c, l]) => `<option value="${esc(c)}">${esc(l)}</option>`).join("");
+      $("lang").onchange = e => txPage(e.target.value);
+      $("themeBtn").onclick = () => setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+      $("refreshBtn").onclick = loadLive;
+      $("q").oninput = e => { S.q = e.target.value; render(); };
+      $("cats").onclick = e => { const b = e.target.closest("[data-cat]"); if (b) { S.cat = b.dataset.cat; render(); } };
+      $("sorts").onclick = e => { const b = e.target.closest("[data-sort]"); if (!b) return; S.sort = b.dataset.sort; document.querySelectorAll("#sorts .tab").forEach(t => t.classList.toggle("on", t === b)); render(); };
+      render(); loadLive(); setInterval(loadLive, 60000);
+    });
+  </script>
+</body>
+</html>
